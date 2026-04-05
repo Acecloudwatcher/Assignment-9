@@ -1,0 +1,74 @@
+import tkinter as tk
+from tkinter import messagebox
+
+# Initialize the constants
+TAX_RATE = 0.20
+STANDARD_DEDUCTION = 10000.0
+DEPENDENT_DEDUCTION = 3000.0
+
+# Track number of dependents
+num_dependents = 0
+
+
+def increment_dependents():
+    global num_dependents
+    num_dependents += 1
+    dep_label.config(text=str(num_dependents))
+
+
+def decrement_dependents():
+    global num_dependents
+    if num_dependents > 0:
+        num_dependents -= 1
+        dep_label.config(text=str(num_dependents))
+
+
+def compute():
+    # Get the gross income input
+    try:
+        gross_income = float(income_entry.get().replace(",", "").strip())
+        if gross_income < 0:
+            raise ValueError
+    except ValueError:
+        messagebox.showerror("Invalid input", "Please enter a valid gross income (e.g. 50000).")
+        return
+
+    # Compute the income tax
+    taxable_income = gross_income - STANDARD_DEDUCTION - (DEPENDENT_DEDUCTION * num_dependents)
+    if taxable_income < 0:
+        taxable_income = 0.0
+    income_tax = taxable_income * TAX_RATE
+
+    # Display the income tax
+    result_label.config(text="The income tax is $" + str(round(income_tax, 2)))
+
+
+# Build the main window
+window = tk.Tk()
+window.title("Tax Calculator")
+window.resizable(False, False)
+
+# Gross income field
+tk.Label(window, text="Enter the gross income:").grid(row=0, column=0, padx=10, pady=8, sticky="w")
+income_entry = tk.Entry(window, width=20)
+income_entry.grid(row=0, column=1, padx=10, pady=8)
+income_entry.bind("<Return>", lambda e: compute())
+
+# Dependents stepper
+tk.Label(window, text="Enter the number of dependents:").grid(row=1, column=0, padx=10, pady=8, sticky="w")
+dep_frame = tk.Frame(window)
+dep_frame.grid(row=1, column=1, padx=10, pady=8, sticky="w")
+
+tk.Button(dep_frame, text="-", width=2, command=decrement_dependents).pack(side="left")
+dep_label = tk.Label(dep_frame, text="0", width=3)
+dep_label.pack(side="left")
+tk.Button(dep_frame, text="+", width=2, command=increment_dependents).pack(side="left")
+
+# Compute button
+tk.Button(window, text="Compute", command=compute).grid(row=2, column=0, columnspan=2, pady=10)
+
+# Result label
+result_label = tk.Label(window, text="The income tax is $")
+result_label.grid(row=3, column=0, columnspan=2, pady=(0, 10))
+
+window.mainloop()
